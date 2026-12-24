@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Runs the CI pipeline locally (single OS). Usage: scripts/ci-local.sh [--no-fuzz]
-set -euo pipefail
+set -eu
 cd "$(dirname "$0")/.."
 export RUSTFLAGS="-D warnings" RUSTDOCFLAGS="-D warnings"
 step() { echo; echo "=== $*"; "$@"; }
@@ -14,6 +14,6 @@ step cargo doc -p expat --no-deps
 step scripts/package-check.sh
 step cargo deny check
 step make test
-MIRIFLAGS=-Zmiri-strict-provenance step cargo +nightly miri test -p expat --all-features
+step env MIRIFLAGS=-Zmiri-strict-provenance cargo +nightly miri test -p expat --all-features
 if [ "${1:-}" != "--no-fuzz" ]; then step scripts/fuzz-smoke.sh 60; fi
 echo; echo "ci-local: ALL GREEN"

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Builds libexpat 2.10.0's own test suite (tests/runtests, with
 # XML_TESTING, as libexpat's CMake build does) against the drop-in shared
 # library (scripts/build-dropin.sh with the `testing` feature), runs it
@@ -8,7 +8,7 @@
 # when another test fails, or when a listed test passes. The test sources
 # are downloaded and checked against their SHA-256; set EXPAT_SRC to an
 # extracted expat-2.10.0 directory instead.
-set -euo pipefail
+set -eu
 cd "$(dirname "$0")/.."
 
 URL=https://github.com/libexpat/libexpat/releases/download/R_2_10_0/expat-2.10.0.tar.gz
@@ -51,17 +51,20 @@ done
 "$CC" "$OUT"/obj/*.o "-L$libdir" -lexpat "-Wl,-rpath,$libdir" -lm \
   -o "$OUT/runtests"
 # The program must run against the drop-in library, not a system libexpat.
-ldd "$OUT/runtests" | grep "$libdir/libexpat.so.1" >/dev/null
+ldd "$OUT/runtests" >"$OUT/ldd.txt"
+grep -qF "$libdir/libexpat.so.1" "$OUT/ldd.txt"
 
 set +e
 "$OUT/runtests" -v > "$OUT/runtests.txt" 2> "$OUT/runtests-stderr.txt"
 status=$?
 set -e
 tail -n 1 "$OUT/runtests.txt"
-grep '^FAIL' "$OUT/runtests.txt" | sed 's/^FAIL \[[^]]*\]: //; s/ (.*//' \
-  | sort -u > "$OUT/failing.txt"
-grep -v '^#' crates/expat-capi/tests/runtests-white-box.txt | sed 's/ .*//' \
-  | grep . | sort -u > "$OUT/expected.txt"
+sed -n '/^FAIL/{s/^FAIL \[[^]]*\]: //;s/ (.*//;p;}' "$OUT/runtests.txt" \
+  >"$OUT/failing.raw"
+sort -u "$OUT/failing.raw" >"$OUT/failing.txt"
+sed '/^#/d;s/ .*//;/^$/d' crates/expat-capi/tests/runtests-white-box.txt \
+  >"$OUT/expected.raw"
+sort -u "$OUT/expected.raw" >"$OUT/expected.txt"
 if ! diff -u "$OUT/expected.txt" "$OUT/failing.txt"; then
   echo "runtests-check: failing tests differ from the white-box list" >&2
   exit 1
