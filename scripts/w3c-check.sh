@@ -1,9 +1,9 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Downloads the W3C XML Conformance Test Suite (xmlts20130923), checks its
 # SHA-256, and compares the port with libexpat on every test document of
 # its catalogue (tests/tests/w3c_diff.rs, D-059). The suite is not
 # vendored; set XMLCONF_DIR to use an extracted copy instead.
-set -euo pipefail
+set -eu
 cd "$(dirname "$0")/.."
 
 URL=https://www.w3.org/XML/Test/xmlts20130923.tar.gz
@@ -22,4 +22,6 @@ if [ -z "${XMLCONF_DIR:-}" ]; then
   XMLCONF_DIR=$PWD/$OUT/xmlconf
 fi
 
-XMLCONF_DIR=$XMLCONF_DIR cargo test --release -p expat-difftest --test w3c_diff -- --nocapture
+# The same package selection and features as `make test`, to reuse its build.
+XMLCONF_DIR=$XMLCONF_DIR cargo test --locked --workspace --exclude expat --all-features \
+  --test w3c_diff -- --nocapture

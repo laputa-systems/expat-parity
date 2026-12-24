@@ -35,8 +35,10 @@ for i, line in enumerate(open("tests/vectors/upstream.jsonl")):
 PY
 cp tests/vectors/handwritten-rich.xml "$OUT/docs/rich.xml"
 
-"$OUT/trace-c" "$OUT"/docs/*.xml > "$OUT/c.txt"
+"$OUT/trace-c" "$OUT"/docs/*.xml > "$OUT/c.txt" &
+trace_c=$!
 "$OUT/trace-rs" "$OUT"/docs/*.xml > "$OUT/rs.txt"
+wait "$trace_c"
 if ! cmp -s "$OUT/c.txt" "$OUT/rs.txt"; then
   diff "$OUT/c.txt" "$OUT/rs.txt" | head -40
   echo "capi-check: outputs differ" >&2

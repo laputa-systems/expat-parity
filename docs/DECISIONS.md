@@ -368,6 +368,11 @@ workspace 208 s -> 57 s including the build on the 2-core sandbox,
 `tok_diff.rs` 163 s -> 8 s). Miri ignores `opt-level`. Taken in module 9
 because each module adds heavy differential tests.
 
+`make test` builds `expat`'s own tests with `opt-level = 0`: they run in about
+a second, and optimising them took most of their build. Debug assertions and
+overflow checks stay on there too. `make test` runs the W3C suite from the dev
+build, so both checks now apply to it as well.
+
 ## D-023 Parser core without the DTD (module 10)
 
 `expat::parse` ports the processors of `xmlparse.c` that a document
