@@ -51,7 +51,7 @@ done
 "$CC" "$OUT"/obj/*.o "-L$libdir" -lexpat "-Wl,-rpath,$libdir" -lm \
   -o "$OUT/runtests"
 # The program must run against the drop-in library, not a system libexpat.
-ldd "$OUT/runtests" | grep -q "$libdir/libexpat.so.1"
+ldd "$OUT/runtests" | grep "$libdir/libexpat.so.1" >/dev/null
 
 set +e
 "$OUT/runtests" -v > "$OUT/runtests.txt" 2> "$OUT/runtests-stderr.txt"
