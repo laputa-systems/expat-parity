@@ -1,9 +1,14 @@
 .PHONY: test lint miri staticlib clean
 
+# The workspace optimises expat for the differential tests, which run it millions
+# of times. Its own tests take a second unoptimised, and far longer to optimise.
+EXPAT_TEST := cargo test --locked -p expat --config profile.dev.package.expat.opt-level=0
+
 test:
-	cargo test --locked --workspace --all-features
-	cargo test --locked -p expat
-	cargo test --locked -p expat --no-default-features
+	cargo test --locked --workspace --exclude expat --all-features
+	$(EXPAT_TEST) --all-features
+	$(EXPAT_TEST)
+	$(EXPAT_TEST) --no-default-features
 	scripts/staticlib-check.sh
 	scripts/capi-check.sh
 	if [ "$$(uname -s)" = Linux ]; then scripts/runtests-check.sh && scripts/w3c-check.sh; fi

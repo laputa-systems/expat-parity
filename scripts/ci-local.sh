@@ -13,9 +13,7 @@ step cargo doc --workspace --no-deps --all-features
 step cargo doc -p expat --no-deps
 step scripts/package-check.sh
 step cargo deny check
-step cargo test --workspace --all-features
-step cargo test -p expat
-step cargo test -p expat --no-default-features
+step make test
 MIRIFLAGS=-Zmiri-strict-provenance step cargo +nightly miri test -p expat --all-features
 if [ "${1:-}" != "--no-fuzz" ]; then step scripts/fuzz-smoke.sh 60; fi
 echo; echo "ci-local: ALL GREEN"

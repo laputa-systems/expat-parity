@@ -22,4 +22,6 @@ if [ -z "${XMLCONF_DIR:-}" ]; then
   XMLCONF_DIR=$PWD/$OUT/xmlconf
 fi
 
-XMLCONF_DIR=$XMLCONF_DIR cargo test --release -p expat-difftest --test w3c_diff -- --nocapture
+# The same package selection and features as `make test`, to reuse its build.
+XMLCONF_DIR=$XMLCONF_DIR cargo test --locked --workspace --exclude expat --all-features \
+  --test w3c_diff -- --nocapture
