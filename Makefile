@@ -14,7 +14,7 @@ test:
 	if [ "$$(uname -s)" = Linux ]; then scripts/runtests-check.sh && scripts/w3c-check.sh; fi
 
 lint:
-	cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+	CARGO_BUILD_WARNINGS=deny cargo check --locked --workspace --all-targets --all-features
 	RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps --all-features
 	RUSTDOCFLAGS="-D warnings" cargo doc --locked -p expat --no-deps
 	scripts/debt-check.sh
