@@ -13,9 +13,9 @@ missing_docs = "deny"
 
 [dependencies]
 expat = { path = "../crates/expat", features = ["internal-api"] }
-expat-oracle = { path = "../crates/expat-oracle" }
 
 [dev-dependencies]
+expat-oracle = { path = "../crates/expat-oracle" }
 criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
 
 [[bench]]
