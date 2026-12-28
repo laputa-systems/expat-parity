@@ -1,11 +1,15 @@
 .PHONY: test lint miri staticlib clean
 
+# Builds use Forge when it is on PATH (the buildlib forge tool installs it),
+# and plain cargo otherwise.
+CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
+
 # The workspace optimises expat for the differential tests, which run it millions
 # of times. Its own tests take a second unoptimised, and far longer to optimise.
-EXPAT_TEST := cargo test --locked -p expat --config profile.dev.package.expat.opt-level=0
+EXPAT_TEST := $(CARGO) test --locked -p expat --config profile.dev.package.expat.opt-level=0
 
 test:
-	cargo test --locked --workspace --exclude expat --all-features
+	$(CARGO) test --locked --workspace --exclude expat --all-features
 	$(EXPAT_TEST) --all-features
 	$(EXPAT_TEST)
 	$(EXPAT_TEST) --no-default-features
